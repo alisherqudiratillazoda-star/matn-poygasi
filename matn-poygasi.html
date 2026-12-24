@@ -1,0 +1,388 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matn poygasi</title>
+<meta name="claude:search" content="Matn yozish tezligi bo'yicha mashina poygasi o'yini. Lotin yoki kirill alifbosida o'zbekcha matn terib, kompyuter yoki do'st bilan bellashiladi. Typing race, klaviatura poygasi.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,700;1,900&display=swap">
+<style>
+/* tungi neon shahar: bitta qorong'i ko'rinish */
+:root{color-scheme:dark;--bg:#0a0720;--card:#15102f;--fg:#eee9ff;--mut:#a79fd0;--line:#3a2d70;--a:#ff2e88;--b:#22e4ff;--ok:#4dffb0;--bad:#ff9aa8;--badbg:#5a1433;--go:#ffd23f;--gofg:#1d1600}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+body{background:radial-gradient(120% 60% at 50% 0,#2b1566,var(--bg) 70%) var(--bg);color:var(--fg);font:15px/1.45 'Exo 2',system-ui,sans-serif;min-height:100vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:720px;margin:auto;padding-block:14px 24px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:28px;font-style:italic;font-weight:900;text-transform:uppercase;color:#fff;text-shadow:0 0 6px var(--a),0 0 18px var(--a),3px 0 0 var(--b)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 18px #6b3cff44}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px}
+input,select,textarea,button{font:inherit;color:var(--fg);background:#0d0926;border:1px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%}
+input[type=checkbox]{accent-color:var(--a)}
+button{cursor:pointer;font-weight:700}
+button.go{background:var(--go);color:var(--gofg);border-color:var(--go);box-shadow:0 0 16px #ffd23f88;text-transform:uppercase}
+button[aria-pressed="true"]{border-color:var(--b);color:var(--b);box-shadow:0 0 10px var(--b) inset,0 0 10px #22e4ff66}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+:focus-visible{outline:3px solid var(--b);outline-offset:1px}
+.scene{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 0 22px #ff2e8833}
+.sky{height:90px;position:relative;background:linear-gradient(#0b0828,#3b1a6e 70%,#a02a7a)}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.moon{position:absolute;right:28px;top:12px;width:26px;height:26px;border-radius:50%;background:#fff3c4;box-shadow:0 0 18px 6px #fff3c466}
+.track{background:#16132b;padding:2px 8px;position:relative;border-top:3px solid var(--b);border-bottom:3px solid var(--a)}
+.lane{position:relative;height:64px}
+.lane+.lane{border-top:0}
+.road{height:3px;margin:0 -8px;background:repeating-linear-gradient(90deg,#d8d0ff 0 22px,transparent 22px 44px)}
+.racing .road{animation:road .5s linear infinite}
+.racing .sky svg .far{animation:city 14s linear infinite}
+@keyframes road{to{background-position:-44px 0}}
+@keyframes city{to{transform:translateX(-400px)}}
+.lane .nm{position:absolute;left:0;top:3px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.run{position:relative;height:100%;margin-right:16px}
+.car{position:absolute;bottom:5px;left:0;width:76px;height:34px;overflow:visible;transition:left .25s ease-out;filter:drop-shadow(0 0 5px currentColor)}
+.car .rim{transform-box:fill-box;transform-origin:center}
+.car.move .rim{animation:spin .25s linear infinite}
+.car .trail,.car .fire{opacity:0}
+.car.move .trail{opacity:.8}
+.car.turbo .fire{opacity:1;transform-box:fill-box;transform-origin:right;animation:fire .12s infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fire{to{transform:scaleX(1.5)}}
+.flag{position:absolute;right:6px;top:4px;bottom:4px;width:12px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/12px 12px;box-shadow:0 0 10px #fff}
+#text{font-size:19px;line-height:1.7;max-height:8.6em;overflow:auto;position:relative;user-select:none;-webkit-user-select:none}
+#text .d{color:var(--ok);text-shadow:0 0 8px #4dffb066}#text .e{background:var(--badbg);color:var(--bad)}#text .c{border-bottom:3px solid var(--b)}
+#inp{width:100%;font-size:18px;resize:none}
+#msg{font-weight:800;min-height:1.4em;text-align:center;color:var(--go);text-shadow:0 0 10px #ffd23f88}
+small{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.car{transition:none}.road,.far,.rim,.fire{animation:none!important}}
+</style>
+<main>
+<h1>Matn poygasi</h1>
+
+<section class="card" id="setup">
+  <div class="row" role="group" aria-label="O‘yin turi">
+    <button type="button" data-mode="bot" aria-pressed="true">Kompyuterga qarshi</button>
+    <button type="button" data-mode="duo" aria-pressed="false">Navbatma-navbat</button>
+    <button type="button" data-mode="net" aria-pressed="false">Onlayn</button>
+  </div>
+  <div class="row">
+    <label>Ismingiz<input id="n1" maxlength="14" value="1-poygachi"></label>
+    <label>Alifbo<select id="s1"><option value="l">Lotin</option><option value="k">Кирилл</option></select></label>
+  </div>
+  <div class="row" id="duoBox" hidden>
+    <label>Raqib ismi<input id="n2" maxlength="14" value="2-poygachi"></label>
+    <label>Raqib alifbosi<select id="s2"><option value="k">Кирилл</option><option value="l">Lotin</option></select></label>
+  </div>
+  <label id="botBox">Raqib tezligi<select id="lvl"><option value="90">Sekin</option><option value="160" selected>O‘rtacha</option><option value="280">Tez</option></select></label>
+  <div id="netBox" hidden class="card">
+    <div class="row">
+      <button type="button" id="make" style="flex:1">Xona yaratish</button>
+      <button type="button" id="join" style="flex:1">Kod bilan ulanish</button>
+    </div>
+    <div id="shown" hidden style="text-align:center"><small>Bu kodni raqibga ayting</small><div id="big" style="font-size:40px;font-weight:900;letter-spacing:.2em;color:var(--b)"></div></div>
+    <div id="enter" class="row" hidden>
+      <label>Xona kodi<input id="code" maxlength="4" inputmode="numeric" placeholder="1234"></label>
+      <button type="button" id="connect" style="align-self:flex-end">Ulanish</button>
+    </div>
+    <small id="net">Onlayn aloqa tekshirilmoqda…</small>
+  </div>
+  <label class="row" style="flex-direction:row;flex-wrap:nowrap;align-items:center"><input type="checkbox" id="soft"> Ruscha klaviatura: ў→у, қ→к, ғ→г, ҳ→х ham qabul qilinsin</label>
+  <label class="row" style="flex-direction:row;flex-wrap:nowrap;align-items:center"><input type="checkbox" id="snd" checked> Motor ovozi</label>
+  <button type="button" class="go" id="start">Poygani boshlash</button>
+</section>
+
+<div class="scene" id="scene"><div class="sky" aria-hidden="true"><svg id="city" preserveAspectRatio="xMinYMax slice" viewBox="0 0 400 90"></svg><div class="moon"></div></div>
+<div class="track" aria-label="Poyga yo‘li"><div class="flag"></div>
+  <div class="lane"><div class="run"><span class="nm" id="l1"></span><svg class="car" id="c1" viewBox="0 0 76 34" style="color:var(--a)"></svg></div></div>
+  <div class="road"></div>
+  <div class="lane"><div class="run"><span class="nm" id="l2"></span><svg class="car" id="c2" viewBox="0 0 76 34" style="color:var(--b)"></svg></div></div>
+</div></div>
+
+<div id="msg" role="status"></div>
+
+<section class="card" id="play" hidden>
+  <div id="text"></div>
+  <textarea id="inp" rows="2" disabled autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Matnni shu yerga yozing" placeholder="Shu yerga yozing"></textarea>
+  <div class="row"><small id="stat" style="flex:1"></small><button type="button" id="back">Chiqish</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const CAR='<path class="trail" d="M2 18h12M-8 23h18M0 28h8" stroke="currentColor" stroke-width="2"/><path class="fire" d="M12 21L-6 24l18 4z" fill="#ff9f1c"/><path fill="#1b1540" stroke="currentColor" stroke-width="2" d="M11 26v-9l9-3 12-9h16l13 9 11 3q3 1 3 5v4z"/><path fill="#bff6ff" d="M29 14l7-6h5v6zM45 8h3l8 6H45z"/><path d="M14 20h56" stroke="currentColor" stroke-width="2"/><circle cx="73" cy="21" r="2" fill="#fff6a8"/><circle cx="23" cy="26" r="7" fill="#0a0a12" stroke="#fff" stroke-width="1.5"/><path class="rim" d="M18 26h10M23 21v10" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="26" r="7" fill="#0a0a12" stroke="#fff" stroke-width="1.5"/><path class="rim" d="M55 26h10M60 21v10" stroke="currentColor" stroke-width="2"/>';
+$('c1').innerHTML=CAR;$('c2').innerHTML=CAR;
+
+/* shahar: ikki marta takrorlanadi, shunda uzluksiz siljiydi */
+(()=>{let one='';let x=0,k=7;const r=n=>{k=(k*137+29)%1009;return k%n};
+  while(x<400){const w=Math.min(22+r(20),400-x),h=28+r(48),y=90-h;
+    one+=`<rect x="${x}" y="${y}" width="${w-2}" height="${h}" fill="#120c30"/>`;
+    for(let wy=y+5;wy<84;wy+=9)for(let wx=x+4;wx<x+w-7;wx+=7)if(r(3)===0)one+=`<rect x="${wx}" y="${wy}" width="3" height="4" fill="${['#ffd23f','#22e4ff','#ff2e88'][r(3)]}"/>`;
+    x+=w}
+  $('city').innerHTML=`<g class="far">${one}<g transform="translate(400 0)">${one}</g><g transform="translate(800 0)">${one}</g></g>`;
+})();
+
+/* motor ovozi */
+let ac=null,osc=null,vol=null;
+function engine(on,power){
+  if(!on||!$('snd').checked){if(vol)vol.gain.setTargetAtTime(0,ac.currentTime,.05);return}
+  if(!ac)return;
+  osc.frequency.setTargetAtTime(45+power*110,ac.currentTime,.12);vol.gain.setTargetAtTime(.025+power*.02,ac.currentTime,.1);
+}
+function audioStart(){
+  if(ac){ac.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C||!$('snd').checked)return;
+  ac=new C();osc=ac.createOscillator();vol=ac.createGain();const f=ac.createBiquadFilter();
+  osc.type='sawtooth';f.type='lowpass';f.frequency.value=500;vol.gain.value=0;osc.connect(f).connect(vol).connect(ac.destination);osc.start();
+}
+
+const TEXTS=[
+"Bahor keldi va bog‘lar gulga burkandi. Bolalar ko‘chada quvnab o‘ynashmoqda. Osmonda oppoq bulutlar suzib yuribdi.",
+"Kitob insonning eng yaxshi do‘stidir. U bizga bilim beradi, fikrimizni boyitadi va to‘g‘ri yo‘lni ko‘rsatadi.",
+"Ertalab quyosh tog‘ ortidan ko‘tarildi. Dehqonlar dalaga yo‘l olishdi. Qushlar sayrab, yangi kunni qarshi oldi.",
+"Yaxshi so‘z bilan ilon inidan chiqadi. Shuning uchun har doim odamlarga shirin so‘z aytishga harakat qiling.",
+"Samarqand qadimiy va go‘zal shahar. Uning moviy gumbazlari dunyoning turli burchaklaridan sayyohlarni chorlaydi.",
+"Qish kechasi qor yog‘di. Ertasiga hovli oppoq bo‘lib qoldi. Akam bilan katta qorbobo yasadik va rosa kuldik.",
+"Mehnat qilgan inson hech qachon xor bo‘lmaydi. Har bir kichik qadam bizni katta maqsadga yaqinlashtiradi.",
+"Buvim tandirda issiq non yopdi. Uning hidi butun mahallaga taraldi. Hammamiz dasturxon atrofiga yig‘ildik."];
+
+function cyr(s){
+  const two={'yo‘':'йў','o‘':'ў','g‘':'ғ','sh':'ш','ch':'ч','yo':'ё','yu':'ю','ya':'я','ye':'е'};
+  const one={a:'а',b:'б',d:'д',e:'е',f:'ф',g:'г',h:'ҳ',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'қ',r:'р',s:'с',t:'т',u:'у',v:'в',x:'х',y:'й',z:'з','’':'ъ'};
+  let out='',i=0;
+  while(i<s.length){
+    let key=null,val=null;
+    for(const n of [3,2]){const k=s.substr(i,n).toLowerCase();if(k.length===n&&two[k]){key=k;val=two[k];break}}
+    if(!key){key=s[i].toLowerCase();val=one[key];
+      if(key==='e'&&(i===0||!/[a-z‘’]/i.test(s[i-1])||/[aeiou]/i.test(s[i-1])))val='э';}
+    if(val===undefined){out+=s[i];i++;continue}
+    out+=s[i]!==s[i].toLowerCase()?val.toUpperCase():val;i+=key.length;
+  }
+  return out;
+}
+function norm(s){
+  s=s.toLowerCase().replace(/[‘’ʻʼ'`´]/g,"'");
+  if($('soft').checked)s=s.replace(/ў/g,'у').replace(/қ/g,'к').replace(/ғ/g,'г').replace(/ҳ/g,'х').replace(/ё/g,'е');
+  return s;
+}
+
+let mode='bot',G=null,timer=null,turn=1,first=null;
+const hist={1:[],2:[]},moved={1:0,2:0},last={1:0,2:0};
+/* g'ildirak, olov, yo'l va ovoz mashinaning haqiqiy harakatiga bog'liq */
+setInterval(()=>{
+  const now=Date.now();let any=false,power=0;
+  for(const i of [1,2]){
+    const h=hist[i];while(h.length&&now-h[0][0]>2000)h.shift();
+    const gain=h.reduce((t,x)=>t+x[1],0),len=G?G.target.length:100;
+    const cps=gain*len/2,move=now-moved[i]<700;
+    $('c'+i).classList.toggle('move',move);
+    $('c'+i).classList.toggle('turbo',move&&cps>3.5);
+    any=any||move;if(i===1)power=Math.min(1,cps/6);
+  }
+  const live=!!(G&&G.go&&!G.done);
+  $('scene').classList.toggle('racing',live||any);
+  engine(live,power);
+},120);
+const view=(i,p,label)=>{
+  if(p>last[i]){moved[i]=Date.now();hist[i].push([moved[i],p-last[i]])}
+  if(p<last[i])hist[i]=[];
+  last[i]=p;$('c'+i).style.left=`calc((100% - 76px) * ${Math.max(0,Math.min(1,p))})`;if(label!==undefined)$('l'+i).textContent=label};
+const name=i=>$('n'+i).value.trim()||i+'-poygachi';
+const scriptName=s=>s==='k'?'кирилл':'lotin';
+
+function draw(good,len){
+  const t=G.target,box=$('text');box.textContent='';
+  const add=(c,x)=>{if(!x)return;const s=document.createElement('span');s.className=c;s.textContent=x;box.append(s);return s};
+  add('d',t.slice(0,good));add('e',t.slice(good,len));
+  const cur=add('c',t.slice(len,len+1));add('',t.slice(len+1));
+  if(cur)box.scrollTop=Math.max(0,cur.offsetTop-box.clientHeight/2);
+}
+
+function race(textNo,script,opts){
+  stop();
+  const target=TEXTS[textNo];
+  G=Object.assign({target:script==='k'?cyr(target):target,textNo,script,p:0,t0:0,done:0,rec:[],go:false,bot:0},opts);
+  $('setup').hidden=true;$('play').hidden=false;
+  const inp=$('inp');inp.value='';inp.disabled=false;inp.focus();$('stat').textContent='';
+  draw(0,0);
+  const at=Date.now()+3000;
+  timer=setInterval(()=>{
+    const now=Date.now();
+    if(!G.go){
+      if(now<at){$('msg').textContent='Tayyorlaning… '+Math.ceil((at-now)/1000);return}
+      G.go=true;G.t0=at;$('msg').textContent='Ketdik!';inp.focus();
+    }
+    const el=(now-G.t0)/1000;
+    if(mode==='bot'){
+      G.bot=Math.min(1,el*G.speed/60/G.base);view(2,G.bot);
+      if(G.bot>=1&&!G.done){finishMsg('Kompyuter g‘olib bo‘ldi. Matnni oxirigacha yozib qo‘ying.');G.lost=true}
+    }
+    if(mode==='duo'&&G.ghost){
+      let p=0;for(const r of G.ghost.rec){if(r[0]<=el)p=r[1];else break}view(2,p);
+    }
+  },100);
+}
+function stop(){clearInterval(timer);timer=null}
+function finishMsg(m){$('msg').textContent=m}
+
+$('inp').addEventListener('paste',e=>e.preventDefault());
+$('inp').addEventListener('drop',e=>e.preventDefault());
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+$('inp').addEventListener('input',()=>{
+  const inp=$('inp');
+  if(!G||!G.go){inp.value='';return}
+  if(G.done)return;
+  const a=norm(inp.value),b=norm(G.target);
+  let n=0;while(n<a.length&&n<b.length&&a[n]===b[n])n++;
+  draw(n,Math.min(a.length,b.length));
+  const el=(Date.now()-G.t0)/1000;
+  G.p=n/b.length;G.rec.push([el,G.p]);view(1,G.p);
+  const cpm=Math.round(n/Math.max(el,1)*60);
+  $('stat').textContent=`${el.toFixed(1)} s · ${cpm} belgi/daqiqa`+(a.length>n?' · xatoni o‘chiring':'');
+  if(n===b.length)done(el,cpm);
+  if(mode==='net')send({p:G.p,done:G.done});
+});
+
+function done(el,cpm){
+  G.done=el;$('inp').disabled=true;
+  const res=`${el.toFixed(1)} s, ${cpm} belgi/daqiqa`;
+  if(mode==='bot'){stop();finishMsg((G.lost?'Marraga yetdingiz: ':'Siz g‘olibsiz! 🏆 ')+res);again('Yana poyga')}
+  else if(mode==='duo'){
+    stop();
+    if(turn===1){
+      first={name:name(1),time:el,rec:G.rec,textNo:G.textNo};turn=2;
+      finishMsg(`${first.name}: ${res}. Endi qurilmani raqibga bering.`);again(name(2)+' boshlasin');
+    }else{
+      view(2,1);
+      const w=el<first.time?name(2):el>first.time?first.name:null;
+      finishMsg((w?`G‘olib: ${w}! 🏆 `:'Durang! ')+`${first.name} ${first.time.toFixed(1)} s, ${name(2)} ${el.toFixed(1)} s`);
+      turn=1;again('Yangi poyga');
+    }
+  }else{finishMsg('Marraga yetdingiz: '+res);netResult()}
+}
+let nextBtn=null;
+function again(label){
+  clearAgain();
+  nextBtn=document.createElement('button');nextBtn.type='button';nextBtn.className='go';nextBtn.textContent=label;
+  nextBtn.onclick=()=>{audioStart();begin()};$('play').append(nextBtn);
+}
+function clearAgain(){if(nextBtn){nextBtn.remove();nextBtn=null}}
+const rnd=()=>Math.floor(Math.random()*TEXTS.length);
+
+function begin(){
+  clearAgain();
+  $('c1').style.color='var(--a)';$('c2').style.color='var(--b)';
+  if(mode==='bot'){
+    const no=rnd();view(1,0,`${name(1)} (${scriptName($('s1').value)})`);view(2,0,'Kompyuter');
+    race(no,$('s1').value,{speed:+$('lvl').value,base:TEXTS[no].length});
+  }else if(mode==='duo'){
+    if(turn===1){
+      view(1,0,`${name(1)} (${scriptName($('s1').value)})`);view(2,0,name(2));
+      race(rnd(),$('s1').value);
+    }else{
+      /* pastki yo'lak: birinchi o'yinchining yozib olingan yurishi */
+      $('c1').style.color='var(--b)';$('c2').style.color='var(--a)';
+      view(1,0,`${name(2)} (${scriptName($('s2').value)})`);view(2,0,first.name+' (yozuvi)');
+      race(first.textNo,$('s2').value,{ghost:first});
+    }
+  }else netStart();
+}
+
+/* ---- onlayn: faqat presence ---- */
+let room=null,me={},round=null,lastRound=null,roomCode='',role='';
+const seenPeers=new Set(),seenRounds=new Set();
+const code=()=>roomCode;
+function send(x){Object.assign(me,x);room&&room.presence(me).catch(()=>{})}
+function mates(){return room?room.peers().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.c===code()&&code()):[]}
+function onRoom(){
+  if(mode!=='net')return;
+  const m=mates(),o=m[0];
+  const who=o?String(o.presence.nm||'Raqib').slice(0,14):'';
+  $('net').textContent=!room?'Onlayn aloqa yo‘q.':!role?'Xona yarating yoki kod bilan ulaning.':o?`Raqib ulandi: ${who}. Istalgan biringiz boshlang.`:role==='host'?'Raqib kutilmoqda…':roomCode?'Xona qidirilmoqda… Kod to‘g‘riligini tekshiring.':'Kodni yozib, «Ulanish»ni bosing.';
+  $('start').disabled=!o;
+  for(const p of m){
+    const r=p.presence.round,fresh=!seenPeers.has(p.peer);seenPeers.add(p.peer);
+    if(r&&typeof r.id==='number'&&TEXTS[r.no]!==undefined&&!seenRounds.has(r.id)){
+      seenRounds.add(r.id);
+      if(!fresh){netRace(r,p);break} /* ulanishdan oldingi eski poyga boshlanmaydi */
+    }
+  }
+  if(round){
+    const p=m.find(x=>x.presence.at===round.id);
+    if(p){
+      view(2,Number(p.presence.p)||0);
+      if(G&&G.done&&p.presence.done)netResult();
+      else if(G&&!G.done&&p.presence.done)finishMsg('Raqib marraga yetdi! Siz ham yozib tugating.');
+    }
+  }
+}
+function netRace(r,o){
+  round=r;lastRound=r.id;seenRounds.add(r.id);clearAgain();
+  const other=o||mates()[0];
+  view(1,0,`${name(1)} (${scriptName($('s1').value)})`);
+  view(2,0,other?`${String(other.presence.nm||'Raqib').slice(0,14)} (${scriptName(other.presence.sc)})`:'Raqib');
+  send({at:r.id,p:0,done:0,round:r});
+  race(r.no,$('s1').value);
+}
+function netStart(){
+  if(!mates().length){finishMsg('Raqib ulanmagan.');return}
+  netRace({id:Math.max(Date.now(),(lastRound||0)+1),no:rnd()});
+}
+function netResult(){
+  const p=mates().find(x=>x.presence.at===round.id&&x.presence.done);
+  if(!p){again('Yangi poyga');return}
+  const t=Number(p.presence.done);
+  stop();finishMsg((G.done<t?'Siz g‘olibsiz! 🏆 ':G.done>t?'Raqib g‘olib. ':'Durang! ')+`Siz ${G.done.toFixed(1)} s, raqib ${t.toFixed(1)} s`);
+  again('Yangi poyga');
+}
+function netJoin(){
+  send({c:code()||null,nm:name(1),sc:$('s1').value});onRoom();
+}
+['n1','s1'].forEach(id=>$(id).addEventListener('input',()=>{if(mode==='net')netJoin()}));
+
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode;turn=1;
+  document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('duoBox').hidden=mode!=='duo';$('botBox').hidden=mode!=='bot';$('netBox').hidden=mode!=='net';
+  $('start').disabled=false;finishMsg('');
+  if(mode==='net'){
+    $('start').disabled=true;
+    if(room)netJoin();
+  }else if(room){send({c:null})}
+});
+function setRole(r){
+  role=r;roomCode=r==='host'?String(1000+Math.floor(Math.random()*9000)):'';
+  seenPeers.clear();
+  $('make').setAttribute('aria-pressed',r==='host');$('join').setAttribute('aria-pressed',r==='guest');
+  $('shown').hidden=r!=='host';$('enter').hidden=r!=='guest';$('big').textContent=roomCode;
+  if(r==='guest')$('code').focus();
+  netJoin();
+}
+$('make').onclick=()=>setRole('host');
+$('join').onclick=()=>setRole('guest');
+$('connect').onclick=()=>{
+  const v=$('code').value.trim();
+  if(!/^\d{4}$/.test(v)){$('net').textContent='Kod 4 ta raqamdan iborat.';return}
+  roomCode=v;seenPeers.clear();netJoin();
+};
+$('start').onclick=()=>{audioStart();begin()};
+$('back').onclick=()=>{stop();clearAgain();G=null;round=null;turn=1;$('play').hidden=true;$('setup').hidden=false;finishMsg('');view(1,0);view(2,0);if(mode==='net')onRoom()};
+view(1,0,'Siz');view(2,0,'Raqib');
+
+/* server.js orqali ochilganda: room bilan bir xil ko'rinishdagi aloqa */
+async function serverRoom(){
+  if(!location.protocol.startsWith('http'))return null;
+  try{const r=await fetch('/ping');if((await r.text())!=='poyga')return null}catch(e){return null}
+  const id=Math.random().toString(36).slice(2);
+  let list=[],mine={},cb=()=>{},queue=Promise.resolve();
+  const push=()=>queue=queue.then(()=>fetch('/presence',{method:'POST',body:JSON.stringify({id,data:mine})})).catch(()=>{});
+  const es=new EventSource('/events?id='+id);
+  es.onopen=()=>push();
+  es.onmessage=e=>{list=JSON.parse(e.data);cb()};
+  es.onerror=()=>{list=[];cb()};
+  return {peers:()=>list,onPeers:f=>{cb=f},presence:d=>{mine={...d};return push()}};
+}
+
+(async()=>{
+  room=await serverRoom();
+  if(!room){try{room=window.claude?await window.claude.use('room'):null}catch(e){room=null}}
+  if(!room){$('net').textContent='Onlayn o‘yin uchun sahifani server orqali oching (server.js).';$('make').disabled=$('join').disabled=true;return}
+  room.onPeers(onRoom,()=>{room=null;$('start').disabled=mode==='net';$('net').textContent='Onlayn aloqa mavjud emas.'});
+  if(mode==='net')netJoin();
+})();
+</script>
